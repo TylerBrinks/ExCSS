@@ -158,11 +158,11 @@ namespace ExCSS
                     } 
                     else if (current == Symbols.Equality)
                     {
-                        Advance();
                         return NewLessThanOrEqual();
                     }
                     else
                     {
+                        Back();
                         return NewLessThan();
                     }
                 case Symbols.At:
@@ -225,7 +225,6 @@ namespace ExCSS
                 case Symbols.GreaterThan:
                     if (GetNext() == Symbols.Equality)
                     {
-                        Advance();
                         return NewGreaterThanOrEqual();
                     }
                     GetPrevious();

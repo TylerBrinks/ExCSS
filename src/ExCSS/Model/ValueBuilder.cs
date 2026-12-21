@@ -15,6 +15,8 @@ namespace ExCSS
         private bool _valid;
         private int _open;
 
+        public bool IsOpen => _open > 0;
+
         public bool IsReady => _open == 0 && _values.Count > 0;
 
         public bool IsValid => _valid && IsReady;

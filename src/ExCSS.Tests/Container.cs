@@ -67,6 +67,14 @@
         }
 
         [Fact]
+        public void ContainerWithComparisonOperatorsWithoutWhitespace()
+        {
+            var result = ParseStyleSheet("@container tall (width<500px) and (height>=300px) { h2 { line-height: 1.6 } }");
+            var rule = Assert.IsType<ContainerRule>(result.Rules[0]);
+            Assert.Equal("(width < 500px) and (height >= 300px)", rule.ConditionText);
+        }
+
+        [Fact]
         public void CSSWithTwoContainers()
         {
             const string source = @"li {

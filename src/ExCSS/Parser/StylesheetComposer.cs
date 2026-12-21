@@ -2103,7 +2103,9 @@ namespace ExCSS
                     var value = Pool.NewValueBuilder();
                     token = NextToken();
 
-                    while (token.IsNot(TokenType.RoundBracketClose, TokenType.EndOfFile) || !value.IsReady)
+                    // The value can be empty ("(width<)"), so the end does not depend on it.
+                    while (token.Type != TokenType.EndOfFile &&
+                           (token.Type != TokenType.RoundBracketClose || value.IsOpen))
                     {
                         value.Apply(token);
                         token = NextToken();

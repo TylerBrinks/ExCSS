@@ -365,6 +365,23 @@ namespace ExCSS
                 return HashRest();
             }
 
+            if (current == Symbols.Minus)
+            {
+                // The same start of an ident as in IdentStart.
+                current = GetNext();
+                var startsIdent = current.IsNameStart() || current == Symbols.Minus || IsValidEscape(current);
+                Back();
+
+                if (startsIdent)
+                {
+                    StringBuffer.Append(Symbols.Minus);
+                    return HashRest();
+                }
+
+                Back();
+                return NewDelimiter(Symbols.Num);
+            }
+
             if (IsValidEscape(current))
             {
                 current = GetNext();

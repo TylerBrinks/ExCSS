@@ -1,5 +1,7 @@
-﻿using System.Collections;
+﻿using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 
 namespace ExCSS
@@ -26,7 +28,18 @@ namespace ExCSS
             }
         }
 
-        public string Text => this.ToCss();
+        public string Text => Format(selector => selector.Text);
+
+        public override void ToCss(TextWriter writer, IStyleFormatter formatter)
+        {
+            writer.Write(Format(selector => selector.ToCss(formatter)));
+        }
+
+        // Joins the members, which are formatted either as text or as CSS.
+        private protected virtual string Format(Func<ISelector, string> format)
+        {
+            return string.Concat(_selectors.Select(format));
+        }
         public int Length => _selectors.Count;
 
         public ISelector this[int index]

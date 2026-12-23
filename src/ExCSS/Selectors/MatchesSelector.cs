@@ -25,15 +25,13 @@ namespace ExCSS
         public Priority Specificity =>
             Keyword == PseudoClassNames.Where ? Priority.Zero : Inner.Specificity;
 
-        public string Text => this.ToCss();
+        public string Text => Format(Inner.Text);
 
         public override void ToCss(TextWriter writer, IStyleFormatter formatter)
         {
-            writer.Write(':');
-            writer.Write(Keyword);
-            writer.Write('(');
-            writer.Write(Inner.Text);
-            writer.Write(')');
+            writer.Write(Format(Inner.ToCss(formatter)));
         }
+
+        private string Format(string inner) => $":{Keyword}({inner})";
     }
 }

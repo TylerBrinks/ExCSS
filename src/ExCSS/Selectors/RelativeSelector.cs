@@ -22,13 +22,13 @@ namespace ExCSS
         // The leading combinator never contributes to specificity.
         public Priority Specificity => Selector.Specificity;
 
-        public string Text => this.ToCss();
+        public string Text => Format(Selector.Text);
 
         public override void ToCss(TextWriter writer, IStyleFormatter formatter)
         {
-            writer.Write(Combinator.Delimiter);
-            writer.Write(' ');
-            writer.Write(Selector.Text);
+            writer.Write(Format(Selector.ToCss(formatter)));
         }
+
+        private string Format(string selector) => $"{Combinator.Delimiter} {selector}";
     }
 }

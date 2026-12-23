@@ -1,6 +1,8 @@
-﻿using System.Collections;
+﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 
 namespace ExCSS
 {
@@ -13,7 +15,7 @@ namespace ExCSS
             _selectors = new List<CombinatorSelector>();
         }
 
-        public string Text => this.ToCss();
+        public string Text => Format(selector => selector.Text);
         public int Length => _selectors.Count;
         public bool IsReady { get; private set; }
 
@@ -40,17 +42,13 @@ namespace ExCSS
 
         public override void ToCss(TextWriter writer, IStyleFormatter formatter)
         {
-            if (_selectors.Count <= 0) return;
+            writer.Write(Format(selector => selector.ToCss(formatter)));
+        }
 
-            var n = _selectors.Count - 1;
-
-            for (var i = 0; i < n; i++)
-            {
-                writer.Write(_selectors[i].Selector.Text);
-                writer.Write(_selectors[i].Delimiter);
-            }
-
-            writer.Write(_selectors[n].Selector.Text);
+        // The last entry has no delimiter.
+        private string Format(Func<ISelector, string> format)
+        {
+            return string.Concat(_selectors.Select(entry => format(entry.Selector) + entry.Delimiter));
         }
 
         public void ConcludeSelector(ISelector selector)

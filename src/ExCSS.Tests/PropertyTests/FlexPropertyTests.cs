@@ -42,6 +42,33 @@ html {
         }
 
         [Theory]
+        // CSS Flexbox 1 7.1.1: none is 0 0 auto and initial is 0 1 auto.
+        [InlineData("none", "0", "0", "auto")]
+        [InlineData("initial", "0", "1", "auto")]
+        [InlineData("auto", "1", "1", "auto")]
+        [InlineData("2", "2", "1", "0")]
+        [InlineData("inherit", "inherit", "inherit", "inherit")]
+        [InlineData("unset", "unset", "unset", "unset")]
+        [InlineData("revert", "revert", "revert", "revert")]
+        [InlineData("revert-layer", "revert-layer", "revert-layer", "revert-layer")]
+        public void FlexExpandsToItsLonghands(string value, string grow, string shrink, string basis)
+        {
+            var style = ParseDeclarations("flex: " + value);
+
+            Assert.Equal(grow, style.FlexGrow);
+            Assert.Equal(shrink, style.FlexShrink);
+            Assert.Equal(basis, style.FlexBasis);
+        }
+
+        [Theory]
+        [InlineData("none", "0 0 auto")]
+        [InlineData("initial", "0 1 auto")]
+        public void FlexKeywordIsRebuiltFromItsLonghands(string value, string expected)
+        {
+            Assert.Equal(expected, ParseDeclarations("flex: " + value).Flex);
+        }
+
+        [Theory]
         // flex-flow is "<'flex-direction'> || <'flex-wrap'>", so either order is valid and both normalize
         // to the canonical direction-then-wrap value.
         [InlineData("row wrap", "row wrap", "row", "wrap")]

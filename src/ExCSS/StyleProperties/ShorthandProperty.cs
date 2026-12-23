@@ -18,7 +18,9 @@
             {
                 var value = DeclaredValue.ExtractFor(property.Name);
 
-                if (property.TrySetValue(value)) property.IsImportant = IsImportant;
+                // A longhand that the shorthand resets keeps its initial value, which is as important as the rest.
+                property.TrySetValue(value);
+                property.IsImportant = IsImportant;
             }
         }
     }

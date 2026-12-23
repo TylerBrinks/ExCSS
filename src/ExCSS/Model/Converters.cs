@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace ExCSS
@@ -512,10 +513,23 @@ namespace ExCSS
             var flexShrink = FlexGrowShrinkConverter.WithFallback(1).For(PropertyNames.FlexShrink);
             var flexBasis = FlexBasisConverter.WithFallback(0).For(PropertyNames.FlexBasis);
 
-            return WithOrder(flexGrow, flexShrink, flexBasis)
+            // The keywords come first: flex-grow accepts the CSS-wide ones too, which would leave the other
+            // two longhands at the values they get when they are omitted.
+            return FlexKeyword(Keywords.None, 0, 0)
+                  .Or(FlexKeyword(Keywords.Initial, 0, 1))
                   .OrGlobalValue()
-                  .OrNone();
+                  .Or(WithOrder(flexGrow, flexShrink, flexBasis));
         });
+
+        private static IValueConverter FlexKeyword(string keyword, int grow, int shrink)
+        {
+            return new ShorthandKeywordValueConverter(keyword, new Dictionary<string, TokenValue>
+            {
+                {PropertyNames.FlexGrow, TokenValue.FromNumber(grow)},
+                {PropertyNames.FlexShrink, TokenValue.FromNumber(shrink)},
+                {PropertyNames.FlexBasis, TokenValue.FromString(Keywords.Auto)}
+            });
+        }
 
         #endregion
 

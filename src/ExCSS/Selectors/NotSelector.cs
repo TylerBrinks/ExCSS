@@ -19,13 +19,13 @@ namespace ExCSS
         // 16.1), which ListSelector.Specificity supplies as the static max when the argument is a list.
         public Priority Specificity => Inner.Specificity;
 
-        public string Text => this.ToCss();
+        public string Text => Format(Inner.Text);
 
         public override void ToCss(TextWriter writer, IStyleFormatter formatter)
         {
-            writer.Write(":not(");
-            writer.Write(Inner.Text);
-            writer.Write(')');
+            writer.Write(Format(Inner.ToCss(formatter)));
         }
+
+        private string Format(string inner) => $":not({inner})";
     }
 }

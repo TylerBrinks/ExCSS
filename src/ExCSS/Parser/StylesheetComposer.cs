@@ -1364,7 +1364,7 @@ namespace ExCSS
 
             var selector = parent == null
                 ? null
-                : _parser.ParseSelector(ResolveNestedSelector(preludeText, parent.Selector?.Text));
+                : _parser.ParseSelector(ResolveNestedSelector(preludeText, parent.Selector?.ToCss()));
 
             // Always consume the block (via a rule pushed on _nodes so nested-within-nested resolves) to
             // keep the parser in sync; only attach it when the selector actually resolved.
@@ -1850,7 +1850,7 @@ namespace ExCSS
             // A conditional group rule written inside a style rule holds that rule's declarations directly,
             // plus further nested rules: they apply to the parent's elements under the condition, as if
             // wrapped in `& { }`.
-            if (NestedInStyleRule(group) is { } parentRule && parentRule.Selector?.Text is { } parentText)
+            if (NestedInStyleRule(group) is { } parentRule && parentRule.Selector?.ToCss() is { } parentText)
             {
                 var wrapped = new StyleRule(_parser) { Selector = _parser.ParseSelector(parentText) };
                 _nodes.Push(wrapped);

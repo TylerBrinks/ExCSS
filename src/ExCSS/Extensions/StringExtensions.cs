@@ -71,6 +71,36 @@ namespace ExCSS
             return builder.ToPool();
         }
 
+        // Serializes an identifier (CSSOM 1 2.1): characters that can't appear in one as they are get escaped.
+        public static string StylesheetIdentifier(this string value)
+        {
+            if (string.IsNullOrEmpty(value)) return value;
+
+            var builder = Pool.NewStringBuilder();
+
+            for (var i = 0; i < value.Length; i++)
+            {
+                var character = value[i];
+
+                if (character.IsInRange(Symbols.StartOfHeading, Symbols.UnitSeparator) ||
+                    character == Symbols.Delete ||
+                    character.IsDigit() && (i == 0 || i == 1 && value[0] == Symbols.Minus))
+                {
+                    builder.Append(Symbols.ReverseSolidus).Append(character.ToHex()).Append(Symbols.Space);
+                }
+                else if (character.IsName() && !(character == Symbols.Minus && value.Length == 1))
+                {
+                    builder.Append(character);
+                }
+                else
+                {
+                    builder.Append(Symbols.ReverseSolidus).Append(character);
+                }
+            }
+
+            return builder.ToPool();
+        }
+
         public static string StylesheetFunction(this string value, string argument)
         {
             return string.Concat(value, "(", argument, ")");

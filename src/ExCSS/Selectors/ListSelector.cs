@@ -1,4 +1,4 @@
-﻿using System.IO;
+﻿using System;
 using System.Linq;
 
 namespace ExCSS
@@ -16,16 +16,9 @@ namespace ExCSS
         public override Priority Specificity =>
             _selectors.Count == 0 ? Priority.Zero : _selectors.Max(s => s.Specificity);
 
-        public override void ToCss(TextWriter writer, IStyleFormatter formatter)
+        private protected override string Format(Func<ISelector, string> format)
         {
-            if (_selectors.Count <= 0) return;
-            writer.Write(_selectors[0].Text);
-
-            for (var i = 1; i < _selectors.Count; i++)
-            {
-                writer.Write(Symbols.Comma);
-                writer.Write(_selectors[i].Text);
-            }
+            return string.Join(",", _selectors.Select(format));
         }
     }
 }

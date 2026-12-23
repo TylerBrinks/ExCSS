@@ -906,7 +906,7 @@ namespace ExCSS
                     return null;
                 }
 
-                var code = PseudoClassNames.HostContext.StylesheetFunction(sel.Text);
+                var code = PseudoClassNames.HostContext.StylesheetFunction(sel.ToCss());
                 return PseudoClassSelector.Create(code);
 
             }

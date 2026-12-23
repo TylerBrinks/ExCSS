@@ -43,7 +43,7 @@ namespace ExCSS
 
         public override void ToCss(TextWriter writer, IStyleFormatter formatter)
         {
-            writer.Write(formatter.Style(SelectorText, Style));
+            writer.Write(formatter.Style(Selector?.ToCss(formatter) ?? string.Empty, Style));
         }
 
         public ISelector Selector

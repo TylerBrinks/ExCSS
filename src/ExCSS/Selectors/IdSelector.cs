@@ -2,7 +2,7 @@ namespace ExCSS
 {
     public sealed class IdSelector : SelectorBase
     {
-        private IdSelector(string name) : base(Priority.OneId, $"#{name}")
+        private IdSelector(string name) : base(Priority.OneId, $"#{name}", $"#{name.StylesheetIdentifier()}")
         {
             Id = name;
         }

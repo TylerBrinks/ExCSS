@@ -2,7 +2,8 @@ namespace ExCSS
 {
     public sealed class NamespaceSelector : SelectorBase
     {
-        private NamespaceSelector(string prefix) : base(Priority.Zero, prefix)
+        private NamespaceSelector(string prefix) : base(Priority.Zero, prefix,
+            prefix.Is(Keywords.Asterisk) ? prefix : prefix.StylesheetIdentifier())
         {
         }
 

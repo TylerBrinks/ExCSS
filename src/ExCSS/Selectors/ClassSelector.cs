@@ -2,7 +2,7 @@ namespace ExCSS
 {
     public sealed class ClassSelector : SelectorBase
     {
-        private ClassSelector(string name) : base(Priority.OneClass, $".{name}")
+        private ClassSelector(string name) : base(Priority.OneClass, $".{name}", $".{name.StylesheetIdentifier()}")
         {
             Class = name;
         }

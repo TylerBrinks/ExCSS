@@ -17,6 +17,26 @@ namespace ExCSS.Tests
             return sel is CompoundSelector compound ? compound.Last() : sel;
         }
 
+        [Theory]
+        [InlineData("#-a", "-a")]
+        [InlineData("#--a", "--a")]
+        [InlineData("#-é", "-é")]
+        [InlineData(@"#-\61 b", "-ab")]
+        public void IdCanStartWithAHyphen(string selector, string id)
+        {
+            Assert.Equal(id, Assert.IsType<IdSelector>(ParseSelector(selector)).Id);
+            Assert.Equal(id, Assert.IsType<IdSelector>(Subject("p" + selector)).Id);
+        }
+
+        [Theory]
+        [InlineData("#-")]
+        [InlineData("#-1")]
+        [InlineData("# a")]
+        public void HashWithoutAnIdentifierIsNotAnId(string selector)
+        {
+            Assert.Empty(new StylesheetParser().Parse(selector + " { color: red }").Rules);
+        }
+
         [Fact]
         public void NotProducesNotSelectorRetainingInnerSelector()
         {

@@ -106,5 +106,33 @@
             Assert.Equal(expected, feature.Comparison);
             Assert.Equal(condition, media.ConditionText);
         }
+
+        [Theory]
+        [InlineData("(width>640px)", "(width > 640px)")]
+        [InlineData("(width>=640px)", "(width >= 640px)")]
+        [InlineData("(width<640px)", "(width < 640px)")]
+        [InlineData("(width<=640px)", "(width <= 640px)")]
+        public void CssMediaFeatureRangeWithoutWhitespace(string condition, string expected)
+        {
+            var parser = new StylesheetParser();
+            var sheet = parser.Parse($"@media {condition} {{ h1 {{ color: red }} }}");
+            var media = Assert.IsType<MediaRule>(sheet.Rules[0]);
+
+            Assert.Equal(expected, media.ConditionText);
+        }
+
+        [Theory]
+        [InlineData("(width:)")]
+        [InlineData("(width>)")]
+        [InlineData("(width<)")]
+        [InlineData("(width<=)")]
+        public void CssMediaFeatureWithoutValueEndsAtItsBracket(string condition)
+        {
+            var parser = new StylesheetParser();
+            var sheet = parser.Parse($"@media {condition} {{ h1 {{ color: red }} }} h2 {{ color: red }}");
+
+            Assert.Equal(2, sheet.Rules.Length);
+            Assert.Equal("h2", Assert.IsType<StyleRule>(sheet.Rules[1]).SelectorText);
+        }
     }
 }

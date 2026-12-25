@@ -101,5 +101,35 @@ namespace ExCSS.Tests
         public void TransitionListKeepsPerLayerTimes() =>
             Assert.Equal(new[] { "opacity, width", "1s, 3s", "2s, 4s" },
                 Expand("transition: opacity 1s 2s, width 3s 4s", "transition-property", "transition-duration", "transition-delay"));
+
+        [Theory]
+        [InlineData("transition: border-color 0.15s ease-in-out")]
+        [InlineData("transition: color 0.15s ease-in-out, background 0.15s ease-in-out, border-color 0.15s ease-in-out")]
+        [InlineData("transition: margin 1s, padding 2s, flex 3s")]
+        [InlineData("transition: none")]
+        [InlineData("transition: none !important")]
+        [InlineData("transition: none 1s ease 0s normal")]
+        public void TransitionRoundTrips(string declaration) =>
+            Assert.Equal("#a { " + declaration + " }", new StylesheetParser().Parse("#a { " + declaration + " }").ToCss());
+
+        [Fact]
+        public void TransitionNoneIsTheProperty() =>
+            Assert.Equal(new[] { "none", "initial", "initial", "initial" }, Expand("transition: none", TransitionLonghands));
+
+        [Fact]
+        public void TransitionNoneReplacesAnEarlierTransition() =>
+            Assert.Equal("#a { transition: none }", new StylesheetParser().Parse("#a { transition: color 1s; transition: none }").ToCss());
+
+        [Fact]
+        public void TransitionLonghandsWithNoneKeepIt() =>
+            Assert.Equal("#a { transition: none 1s ease 0s normal }",
+                new StylesheetParser().Parse("#a { transition-property: none; transition-duration: 1s; " +
+                    "transition-timing-function: ease; transition-delay: 0s; transition-behavior: normal }").ToCss());
+
+        [Theory]
+        [InlineData("transition: none, color 1s")]
+        [InlineData("transition: color 1s, none")]
+        public void TransitionNoneIsNotValidInAList(string declaration) =>
+            Assert.Empty(new StylesheetParser().Parse("#a { " + declaration + " }").StyleRules.Single().Style);
     }
 }

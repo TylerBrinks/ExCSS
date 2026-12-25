@@ -496,15 +496,12 @@ namespace ExCSS
 
         public static readonly IValueConverter FlexFlowConverter = Construct(() =>
         {
-            var directionConverter = FlexDirectionConverter.For(PropertyNames.FlexDirection);
-            var wrapConverter = FlexWrapConverter.For(PropertyNames.FlexWrap);
+            var directionConverter = Map.FlexDirections.ToConverter().Option().For(PropertyNames.FlexDirection);
+            var wrapConverter = Map.FlexWraps.ToConverter().Option().For(PropertyNames.FlexWrap);
 
             // flex-flow is "<'flex-direction'> || <'flex-wrap'>" (CSS Flexbox 1 5.1): the double bar means
             // the two values may appear in either order, so the pair has to be WithAny, not WithOrder.
-            return directionConverter
-                  .Or(wrapConverter)
-                  .Or(WithAny(directionConverter, wrapConverter));
-
+            return new CssWideKeywordValueConverter(WithAny(directionConverter, wrapConverter));
         });
 
         public static readonly IValueConverter FlexConverter = Construct(() =>

@@ -110,11 +110,49 @@ html {
         [InlineData("row column")]
         [InlineData("bogus wrap")]
         [InlineData("wrap bogus")]
+        [InlineData("inherit wrap")]
+        [InlineData("row initial")]
         public void FlexFlowRejectsInvalidCombinations(string value)
         {
             var property = ParseDeclaration("flex-flow: " + value);
 
             Assert.False(property.HasValue);
+        }
+
+        [Theory]
+        // The shorthand is rebuilt from both longhands, and one at its initial value is left out.
+        [InlineData("flex-flow: row wrap", "row wrap")]
+        [InlineData("flex-flow: wrap", "wrap")]
+        [InlineData("flex-flow: column", "column")]
+        [InlineData("flex-flow: column nowrap", "column nowrap")]
+        [InlineData("flex-direction: row; flex-wrap: wrap", "row wrap")]
+        [InlineData("flex-wrap: wrap-reverse; flex-direction: column", "column wrap-reverse")]
+        [InlineData("flex-flow: column; flex-wrap: wrap", "column wrap")]
+        [InlineData("flex-direction: column; flex-wrap: initial", "column")]
+        [InlineData("flex-flow: initial", "initial")]
+        [InlineData("flex-flow: inherit", "inherit")]
+        [InlineData("flex-flow: revert-layer", "revert-layer")]
+        public void FlexFlowIsRebuiltFromItsLonghands(string declarations, string expected)
+        {
+            var style = ParseDeclarations(declarations);
+
+            Assert.Equal(expected, style.FlexFlow);
+            Assert.Equal("flex-flow: " + expected, style.CssText);
+        }
+
+        [Theory]
+        // A CSS-wide keyword is only valid as the whole value, and var() may stand for one.
+        [InlineData("flex-direction: inherit; flex-wrap: wrap")]
+        [InlineData("flex-direction: column; flex-wrap: unset")]
+        [InlineData("flex-direction: inherit; flex-wrap: initial")]
+        [InlineData("flex-direction: var(--direction); flex-wrap: wrap")]
+        [InlineData("flex-direction: var(--value); flex-wrap: var(--value)")]
+        public void FlexFlowIsNotRebuiltWhenItCannotHoldBothLonghands(string declarations)
+        {
+            var style = ParseDeclarations(declarations);
+
+            Assert.Null(style.FlexFlow);
+            Assert.Equal(declarations, style.CssText);
         }
 
         private static StyleDeclaration ParseDeclarations(string declarations)

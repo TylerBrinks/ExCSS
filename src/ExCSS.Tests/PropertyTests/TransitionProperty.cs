@@ -47,6 +47,21 @@
             Assert.Equal("width, height", concrete.Value);
         }
 
+        [Theory]
+        [InlineData("background")]
+        [InlineData("border")]
+        [InlineData("border-color")]
+        [InlineData("flex")]
+        [InlineData("margin")]
+        [InlineData("background-color, color, border-color")]
+        public void CssTransitionPropertyShorthandNameLegal(string value)
+        {
+            var property = ParseDeclaration($"transition-property: {value}");
+            Assert.IsType<TransitionPropertyProperty>(property);
+            Assert.True(property.HasValue);
+            Assert.Equal(value, property.Value);
+        }
+
         [Fact]
         public void CssTransitionPropertyDashSpecificIllegal()
         {

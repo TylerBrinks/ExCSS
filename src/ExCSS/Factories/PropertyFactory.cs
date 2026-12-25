@@ -909,7 +909,7 @@ namespace ExCSS
         {
             return _longhands.ContainsKey(name)
                 ? _animatables.Contains(name)
-                : GetLonghands(name).Any(_ => _animatables.Contains(name));
+                : GetLonghands(name).Any(_animatables.Contains);
         }
 
         public string[] GetLonghands(string name)

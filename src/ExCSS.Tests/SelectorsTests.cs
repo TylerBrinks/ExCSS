@@ -268,6 +268,20 @@ public class SelectorsTests
     }
 
     [Theory]
+    [InlineData("li:nth-child(2 of .a)", "li:nth-child(0n+2 of .a)", 2, 1)]
+    [InlineData(":nth-child(odd of .a, #b > c)", ":nth-child(2n+1 of .a,#b>c)", 1, 1, 1)]
+    [InlineData(":nth-last-child(-n+3 of li:not(.a))", ":nth-last-child(-1n+3 of li:not(.a))", 2, 1)]
+    [InlineData(":nth-child(2n+1)", ":nth-child(2n+1)", 1, 0)]
+    public void NthChildKeepsItsOfSelector(string selector, string expected, byte classes, byte types, byte ids = 0)
+    {
+        var rule = (StyleRule)new StylesheetParser().Parse(selector + " { color: red }").Rules[0];
+
+        Assert.Equal(expected, rule.SelectorText);
+        Assert.Equal(expected + " { color: rgb(255, 0, 0) }", rule.ToCss());
+        Assert.Equal(new Priority(0, ids, classes, types), rule.Selector.Specificity);
+    }
+
+    [Theory]
     // The production requires a <signless-integer> after a standalone sign, so a second sign is invalid.
     // CSS Syntax 3 6.1 lists "3n + -6" among its invalid examples.
     [InlineData(":nth-child(3n + -6)")]

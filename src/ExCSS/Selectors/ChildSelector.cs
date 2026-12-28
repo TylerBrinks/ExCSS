@@ -25,10 +25,14 @@ namespace ExCSS
                 _ => string.Empty
             };
 
-            writer.Write(":{0}({1}n{2})", _name, a, b);
+            // Without an "of S" clause the kind is the universal selector, which is left out.
+            var kind = Kind is null or AllSelector ? string.Empty : " of " + Kind.ToCss(formatter);
+
+            writer.Write(":{0}({1}n{2}{3})", _name, a, b, kind);
         }
 
-        public Priority Specificity => Priority.OneClass;
+        // "of S" adds the specificity of the most specific selector in S (CSS Selectors 4 16.1).
+        public Priority Specificity => Kind is null ? Priority.OneClass : Priority.OneClass + Kind.Specificity;
         public string Text => this.ToCss();
 
         internal ChildSelector With(int step, int offset, ISelector kind)
